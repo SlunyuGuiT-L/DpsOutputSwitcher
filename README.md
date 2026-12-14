@@ -1,6 +1,6 @@
-# 自动战斗引擎切换器
+# SGT 的 Dalamud 插件仓库
 
-Dalamud 悬浮窗原型，用于快捷选择 RotationSolver Reborn（RSR）、PromeRotation（PR）、AEAssist4（AEA4）和 AEAssist3（AEA3）。
+给国服卫月（DalamudCN，API 15）用的第三方插件仓库，`repo.json` 里列出了 SGT 的插件。
 
 ## 安装
 
@@ -16,7 +16,27 @@ https://gh-proxy.com/https://raw.githubusercontent.com/SlunyuGuiT-L/DpsOutputSwi
 https://raw.githubusercontent.com/SlunyuGuiT-L/DpsOutputSwitcher/main/repo.json
 ```
 
-保存后在 `/xlplugins` 的可用插件里搜索「自动战斗引擎切换器」安装。需要 Dalamud API 15（7.5 版本线）。
+保存后在 `/xlplugins` 的可用插件里搜索插件名安装。需要 Dalamud API 15（7.5 版本线）。
+
+## 仓库里的插件
+
+| 显示名 | InternalName | 版本 | 说明 |
+| --- | --- | --- | --- |
+| 自动战斗引擎切换器 | `DpsOutputSwitcher` | 0.1.0.0 | 在 RSR、PromeRotation、AEAssist4、AEAssist3 之间快捷切换 |
+| SGT Production Box | `SGTProductionBox` | 1.0.0.4 | 多清单生产规划：配方树、材料分类、一键 Artisan 制作 |
+| SGT 快速丢弃 | `SGTQuickDiscard` | 1.2.3.0 | 背包网格框选，一键丢掉一片区域 |
+| QoL Suite | `QoLSuite` | 1.1.3.0 | 自动跳过对话 / 过场、自动确认出发、自动退本、防 AFK、键影自动打字 |
+| 金币账簿 | `GilLedger` | 0.2.0.0 | 自动记录金币收支并按场景归类 |
+| SGT自动喊话 | `DutyAnnounce` | 0.7.2.0 | 进本、通关、T 盾姿、残血自动喊话 |
+| 称号搜索 | `TitleSearch` | 0.2.0.0 | 搜索已获得称号并一键佩戴 |
+| Auto Commence Duty | `AutoCommenceDuty` | 0.1.0.0 | 副本确认弹窗自动点「出发」 |
+| Keybound Brawler Auto | `KeyboundBrawler` | 0.1.0.0 | 魔光键影自动识别词条并提交 |
+
+> QoL Suite 已包含「自动确认出发」和「魔光键影自动打字」；`AutoCommenceDuty`、`KeyboundBrawler` 是它们的独立旧版，不需要重复安装。
+
+## 自动战斗引擎切换器（DpsOutputSwitcher）
+
+Dalamud 悬浮窗原型，用于快捷选择 RotationSolver Reborn（RSR）、PromeRotation（PR）、AEAssist4（AEA4）和 AEAssist3（AEA3）。
 
 ## 使用方法
 
@@ -36,8 +56,16 @@ https://raw.githubusercontent.com/SlunyuGuiT-L/DpsOutputSwitcher/main/repo.json
 
 ## 发布新版本
 
+**DpsOutputSwitcher**：
+
 1. 改 `DpsOutputSwitcher.csproj` 里的 `<Version>`（例如 `0.1.1.0`）。
-2. 本地打包并生成 `repo.json`：`.\publish.ps1`（自动找 `XIVLauncherCN` / `XIVLauncher` 的 dev 目录，也可用 `-DalamudHome` 指定；`-Owner` / `-Repo` 可覆盖仓库地址，`-Mirror` 传空字符串可去掉镜像前缀）。
+2. 本地打包并生成 `repo.json`：`.\publish.ps1`（自动找 `XIVLauncherCN` / `XIVLauncher` 的 dev 目录，也可用 `-DalamudHome` 指定；`-Owner` / `-Repo` 可覆盖仓库地址，`-Mirror` 传空字符串可去掉镜像前缀）。脚本会保留 `repo.json` 里其它插件的条目，只更新 DpsOutputSwitcher 这一条。
 3. 提交并打 tag：`git commit` → `git tag v0.1.1.0` → `git push origin main` → `git push origin v0.1.1.0`。
 
 推送 tag 后，`.github/workflows/release.yml` 会用国服 Dalamud（`ottercorp/dalamud-distrib`）编译、把 zip 上传到对应 GitHub Release，并用 `update-repo.ps1` 自动更新、提交 `repo.json`。`DownloadLink` 默认走 `gh-proxy.com` 镜像；镜像失效时改 `publish.ps1` 的 `-Mirror` 或直接改 `repo.json`。
+
+**其它插件**（源码在各自目录，不在这一个仓库里）：
+
+1. 改对应 `.csproj` 的 `<Version>` 并 `dotnet build -c Release`，产物是 `bin\Release\<InternalName>\latest.zip`。
+2. 在本仓库建 Release，tag 用 `<InternalName>-v<版本>`，把 zip 上传为 `<InternalName>-v<版本>.zip`。
+3. 把 `repo.json` 里对应条目的 `AssemblyVersion`、`DownloadLink*`、`LastUpdate` 改成新值并提交。
