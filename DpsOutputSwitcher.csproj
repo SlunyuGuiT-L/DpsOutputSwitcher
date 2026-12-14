@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Version>0.1.0.0</Version>
     <Author>SGT</Author>
-    <Name>自动战斗引擎切换器</Name>
+    <Name>SGT 战斗引擎切换</Name>
     <Punchline>快速选择 RSR、PR、AEA4 和 AEA3。</Punchline>
     <Description>提供游戏内悬浮条，查看战斗引擎状态并在已安装的引擎之间切换。</Description>
     <RepoUrl>https://github.com/SlunyuGuiT-L/DpsOutputSwitcher</RepoUrl>
