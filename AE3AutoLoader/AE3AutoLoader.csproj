@@ -1,0 +1,17 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+
+  <PropertyGroup>
+    <!-- 文件名必须保持 AEAssistLoader：Dalamud 开发插件位置和旧 loader 都指向这个路径。 -->
+    <AssemblyName>AEAssistLoader</AssemblyName>
+    <RootNamespace>AE3AutoLoader</RootNamespace>
+    <Version>7.5.0.0</Version>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <!-- 不生成 SDK 默认清单，使用项目里手写的 AEAssistLoader.json，保证 InternalName 仍是 AEAssistV3。 -->
+    <Use_DalamudPackager>false</Use_DalamudPackager>
+  </PropertyGroup>
+
+</Project>

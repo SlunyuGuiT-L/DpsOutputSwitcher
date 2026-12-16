@@ -193,5 +193,36 @@
         "CanUnloadAsync":  false,
         "Punchline":  "输入关键词，快速找到自己已获得的称号。",
         "AcceptsFeedback":  true
+    },
+    {
+        "Author":  "SGT",
+        "Name":  "AEAssist V3 自动加载",
+        "InternalName":  "AEAssistV3",
+        "AssemblyVersion":  "7.5.0.0",
+        "Description":  "自动加载 AEAssist V3，并在角色登录后自动提交已保存的卡密完成真实验证。需要本机已安装 AEAssist V3 本体，目录可用环境变量 AEASSIST3_DIR 指定。",
+        "ApplicableVersion":  "any",
+        "RepoUrl":  "https://github.com/SlunyuGuiT-L/DpsOutputSwitcher",
+        "Tags":  [
+                     "Combat",
+                     "Rotation",
+                     "AEAssist",
+                     "AEAssist3"
+                 ],
+        "CategoryTags":  [
+                             "utility"
+                         ],
+        "LoadPriority":  0,
+        "IsHide":  false,
+        "IsTestingExclusive":  false,
+        "DownloadLink":  "https://gh-proxy.com/https://github.com/SlunyuGuiT-L/DpsOutputSwitcher/releases/download/AEAssistV3-v7.5.0.0/AEAssistV3-v7.5.0.0.zip",
+        "DownloadLinkInstall":  "https://gh-proxy.com/https://github.com/SlunyuGuiT-L/DpsOutputSwitcher/releases/download/AEAssistV3-v7.5.0.0/AEAssistV3-v7.5.0.0.zip",
+        "DownloadLinkTesting":  "https://gh-proxy.com/https://github.com/SlunyuGuiT-L/DpsOutputSwitcher/releases/download/AEAssistV3-v7.5.0.0/AEAssistV3-v7.5.0.0.zip",
+        "LastUpdate":  1797412107,
+        "DalamudApiLevel":  15,
+        "LoadRequiredState":  0,
+        "LoadSync":  false,
+        "CanUnloadAsync":  false,
+        "Punchline":  "自动加载 AEAssist V3，并用已保存的卡密连接验证服务器。",
+        "AcceptsFeedback":  true
     }
 ]
