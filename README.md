@@ -22,7 +22,7 @@ https://raw.githubusercontent.com/SlunyuGuiT-L/DpsOutputSwitcher/main/repo.json
 
 | 显示名 | InternalName | 版本 | 说明 |
 | --- | --- | --- | --- |
-| SGT 战斗引擎切换 | `DpsOutputSwitcher` | 0.1.0.0 | 在 RSR、PromeRotation、AEAssist4、AEAssist3 之间快捷切换 |
+| SGT 战斗引擎切换 | `DpsOutputSwitcher` | 0.1.1.0 | 在 RSR、PromeRotation、在线版 AEAssist4、AEAssist3 之间快捷切换 |
 | SGT 生产规划 | `SGTProductionBox` | 1.0.0.4 | 多清单生产规划：配方树、材料分类、一键 Artisan 制作 |
 | SGT 快速丢弃 | `SGTQuickDiscard` | 1.2.3.0 | 背包网格框选，一键丢掉一片区域 |
 | SGT 金币账簿 | `GilLedger` | 0.2.0.0 | 自动记录金币收支并按场景归类 |
@@ -33,9 +33,18 @@ https://raw.githubusercontent.com/SlunyuGuiT-L/DpsOutputSwitcher/main/repo.json
 
 Dalamud 悬浮窗原型，用于快捷选择 RotationSolver Reborn（RSR）、PromeRotation（PR）、AEAssist4（AEA4）和 AEAssist3（AEA3）。
 
+> **0.1.1.0 起**：AEA4 切换到卫月**在线安装版** `AEAssist4`（`InternalName = AEAssist4`），
+> 不再是本地开发加载器 `AEAssist4.Loader`。本地开发版如果还启用着，会在 `/xlplugins` 里保持自己的开关状态，
+> 需要你手动停用；切换器不会再去停用 / 启用它。
+>
+> 同时，启停插件改为按卫月分配的 WorkingPluginId 精确操作（与 `/xlenableplugin`/`/xldisableplugin`
+> 最终调用的同一个插件管理处理器），不再只靠按显示名查找：本地 `AEAssist4.Loader` 的显示名也叫
+> 「AEAssist4」且排在在线版前面，旧的原生命令会误命中本地版，导致切走时在线 AEAssist4 关不掉。
+
 ## 使用方法
 
 - 插件加载后会显示无标题栏悬浮条，拖动可调整位置。
+- AEA4 = 卫月插件库在线安装的 AEAssist4（`AEAssist4`）；不切换本地 dev 加载器（`AEAssist4.Loader`）。
 - 鼠标悬停显示引擎列表，右键按 RSR → PR → AEA4 → AEA3 的顺序循环切换。
 - 点击“切换”按顺序切换，点击“启用/停用”使用卫月原生命令操作当前插件。
 - 输入 `/acrswitch` 可切换悬浮条显示。

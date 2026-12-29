@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 
@@ -24,7 +26,9 @@ public sealed class EngineManager
     [
         new(EngineKind.Rsr, "RSR", "RotationSolver"),
         new(EngineKind.Pr, "PR", "PromeRotation"),
-        new(EngineKind.Aea4, "AEA4", "AEAssist4.Loader"),
+        // The online Dalamud-installed AEAssist4 (InternalName "AEAssist4"). The local dev
+        // loader (InternalName "AEAssist4.Loader") is intentionally no longer targeted.
+        new(EngineKind.Aea4, "AEA4", "AEAssist4"),
         new(EngineKind.Aea3, "AEA3", "AEAssistV3"),
     ];
 
@@ -110,7 +114,64 @@ public sealed class EngineManager
         if (operationInFlight is not null || operations.Count == 0) return;
         operationInFlight = operations.Dequeue();
         operationStartedAt = DateTime.UtcNow;
-        RunNativePluginCommand(operationInFlight.Enable ? "xlenableplugin" : "xldisableplugin", operationInFlight.PluginId);
+        if (!TryRunExactPluginOperation(operationInFlight))
+            RunNativePluginCommand(operationInFlight.Enable ? "xlenableplugin" : "xldisableplugin", operationInFlight.PluginId);
+    }
+
+    // Dalamud's /xlenableplugin and /xldisableplugin resolve a plugin by InternalName OR display
+    // Name and take the first match. The online AEAssist4 and the local dev loader share the
+    // display name "AEAssist4", so the chat command can hit the wrong one when both are registered.
+    // Toggle the exact installed plugin by its working-plugin GUID through Dalamud's own plugin
+    // management handler; fall back to the chat command only if that internal API is unavailable.
+    private bool TryRunExactPluginOperation(PluginOperation operation)
+    {
+        try
+        {
+            var dalamud = typeof(IDalamudPluginInterface).Assembly;
+            var serviceOpen = dalamud.GetType("Dalamud.Service`1");
+            var managerType = dalamud.GetType("Dalamud.Plugin.Internal.PluginManager");
+            if (serviceOpen is null || managerType is null) return false;
+
+            object? GetService(Type type)
+            {
+                var get = serviceOpen.MakeGenericType(type).GetMethod("Get", BindingFlags.Public | BindingFlags.Static);
+                return get?.Invoke(null, null);
+            }
+
+            var manager = GetService(managerType);
+            var installed = managerType.GetProperty("InstalledPlugins")?.GetValue(manager) as IEnumerable;
+            if (installed is null) return false;
+
+            Guid? workingId = null;
+            foreach (var local in installed)
+            {
+                if (local is null) continue;
+                var localType = local.GetType();
+                var internalName = localType.GetProperty("InternalName")?.GetValue(local) as string;
+                if (!string.Equals(internalName, operation.PluginId, StringComparison.OrdinalIgnoreCase)) continue;
+                var idValue = localType.GetProperty("EffectiveWorkingPluginId")?.GetValue(local);
+                if (idValue is Guid id && id != Guid.Empty)
+                    workingId = id;
+                break;
+            }
+            if (workingId is null) return false;
+
+            var handlerType = dalamud.GetType("Dalamud.Plugin.Internal.Profiles.PluginManagementCommandHandler");
+            if (handlerType is null) return false;
+            var handler = GetService(handlerType);
+            if (handler is null) return false;
+
+            var opType = handlerType.GetNestedType("PluginCommandOperation", BindingFlags.NonPublic);
+            var handle = handlerType.GetMethod("HandlePluginOperation", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (opType is null || handle is null) return false;
+            var opValue = Enum.Parse(opType, operation.Enable ? "Enable" : "Disable");
+            handle.Invoke(handler, new[] { (object)workingId.Value, opValue });
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public void ToggleSelected()
